@@ -139,7 +139,7 @@ export function CatalogFilters({
       </label>
 
       <label className="flex flex-col gap-1.5 w-[170px]">
-        <span className="text-[0.72rem] font-semibold text-ink-faint uppercase tracking-wide">Plating</span>
+        <span className="text-[0.72rem] font-semibold text-ink-faint uppercase tracking-wide">Finish</span>
         <Select value={state.plating} onChange={(e) => pushWith({ plating: e.target.value })}>
           <option value="">All</option>
           {platings.map((p) => (

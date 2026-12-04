@@ -3,6 +3,7 @@ import { AppShell } from "@/components/app/AppShell";
 import { connectDB } from "@/lib/db";
 import { getSessionRole, roleCan, ROLE_SETS } from "@/lib/authz";
 import Item from "@/models/Item";
+import { loadFieldSuggestions } from "@/lib/catalog/facets";
 import { ItemEditForm } from "./ItemEditForm";
 import type { ItemMeasurements } from "@/lib/measurements/types";
 import { isObjectId } from "@/lib/ids";
@@ -18,7 +19,10 @@ export default async function ItemEditPage({
   if (!roleCan(role, ROLE_SETS.items)) redirect("/unauthorized");
 
   await connectDB();
-  const item = await Item.findById(itemId).populate("vendorId", "name").lean();
+  const [item, suggestions] = await Promise.all([
+    Item.findById(itemId).populate("vendorId", "name").lean(),
+    loadFieldSuggestions(),
+  ]);
   if (!item) notFound();
 
   const specs = (item.specs ?? {}) as Record<string, unknown>;
@@ -34,6 +38,7 @@ export default async function ItemEditPage({
     >
       <ItemEditForm
         itemId={itemId}
+        suggestions={suggestions}
         initialBulletFeatures={item.bulletFeatures ?? []}
         initial={{
           vendorName: (item.vendorId as unknown as { name?: string } | null)?.name ?? "",

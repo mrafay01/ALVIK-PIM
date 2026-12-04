@@ -6,6 +6,7 @@ import Item from "@/models/Item";
 import { isObjectId } from "@/lib/ids";
 import { refreshCatalogFacets } from "@/lib/catalog/facets";
 import { checkMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { notifyAfterResponse } from "@/lib/notifications/notify";
 import { catalogApproved } from "@/lib/notifications/messages";
 
@@ -30,7 +31,7 @@ export async function POST(
   }
   // It was complete when submitted, but may have been edited (or lost an
   // image) since; the catalog only takes complete records.
-  const missing = checkMasterRecordComplete(item as unknown as Parameters<typeof checkMasterRecordComplete>[0])
+  const missing = checkMasterRecordComplete(item as unknown as Parameters<typeof checkMasterRecordComplete>[0], await getRecordRequirements())
     .filter((c) => !c.ok)
     .map((c) => c.reason ?? c.field);
   if (missing.length > 0) {

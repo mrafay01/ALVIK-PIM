@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
+import Link from "next/link";
 import { safeCallbackPath } from "@/lib/safeCallback";
 import { LogIn, Gem, ClipboardList, ShieldCheck, Workflow, MailCheck, ArrowLeft } from "lucide-react";
 import { Field, Input, ErrorText } from "@/components/ui/Field";
@@ -301,6 +302,12 @@ export default function LoginPage() {
               </form>
 
               <p className="mt-7 text-[0.78rem] text-ink-faint text-center">Need access? Contact your administrator.</p>
+              <p className="mt-2 text-[0.78rem] text-ink-faint text-center">
+                New here?{" "}
+                <Link href="/documentation" className="font-semibold text-brand no-underline hover:underline">
+                  Read the user guide
+                </Link>
+              </p>
             </>
           ) : (
             <>

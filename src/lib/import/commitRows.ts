@@ -79,6 +79,10 @@ export async function commitImportRows(
   opts: { userId?: Types.ObjectId } = {}
 ): Promise<CommitResult> {
   const toCommit = await ImportBatchRow.find({ ...filter, committedItemId: null }).select("batchId coerced").lean();
+  // Loaded here rather than imported at the top so the pure helpers in this
+  // file (and their unit tests) do not need a database connection.
+  const { getRecordRequirements } = await import("@/lib/recordRequirementsServer");
+  const requirements = await getRecordRequirements();
 
   const errors: { rowId: string; message: string }[] = [];
   const validRows = toCommit.filter((row) => {
@@ -186,7 +190,7 @@ export async function commitImportRows(
           }
         }
       }
-      set.masterRecordComplete = isMasterRecordComplete(existing);
+      set.masterRecordComplete = isMasterRecordComplete(existing, requirements);
       merged += 1;
 
       itemOps.push({
@@ -227,7 +231,8 @@ export async function commitImportRows(
         if (hasPricingData) (doc.pricingHistory as Record<string, unknown>[]).push(pricingEntry);
       }
       doc.masterRecordComplete = isMasterRecordComplete(
-        doc as unknown as Parameters<typeof isMasterRecordComplete>[0]
+        doc as unknown as Parameters<typeof isMasterRecordComplete>[0],
+        requirements
       );
       itemOps.push({ insertOne: { document: doc } });
       opItemNumbers.push(skuKey);

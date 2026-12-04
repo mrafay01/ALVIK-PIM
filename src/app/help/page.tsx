@@ -2,7 +2,8 @@ import { AppShell } from "@/components/app/AppShell";
 import { getSession } from "@/lib/authz";
 import { Card } from "@/components/ui/Card";
 import { SUPPORT_CONTACT } from "@/lib/support";
-import { Mail, Code2, MessageSquareText, ListChecks, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { Mail, Code2, MessageSquareText, ListChecks, BookOpen, ArrowRight } from "lucide-react";
 import { SupportForm } from "./SupportForm";
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -84,6 +85,23 @@ export default async function HelpPage() {
         </div>
 
         <div className="flex flex-col gap-5">
+          <Link href="/documentation" className="no-underline block">
+            <Card className="hover:border-brand transition-colors duration-150">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center justify-center w-11 h-11 rounded-full bg-brand-bg text-brand shrink-0">
+                    <BookOpen size={20} />
+                  </span>
+                  <div>
+                    <div className="font-semibold text-[0.95rem] text-ink">User guide</div>
+                    <div className="text-[0.8rem] text-ink-faint">Step-by-step help for every screen.</div>
+                  </div>
+                </div>
+                <ArrowRight size={16} className="text-ink-faint shrink-0" />
+              </div>
+            </Card>
+          </Link>
+
           <Card>
             <div className="flex items-center gap-3 mb-4">
               <span className="flex items-center justify-center w-11 h-11 rounded-full bg-brand-bg text-brand shrink-0">

@@ -6,7 +6,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
-import { Users, ArrowRight, BellRing, UserCircle, KeyRound, Mail, ShieldCheck, Palette } from "lucide-react";
+import { Users, ArrowRight, BellRing, UserCircle, KeyRound, Mail, ShieldCheck, Palette, ListChecks } from "lucide-react";
 import { ROLE_LABEL } from "@/lib/statusDisplay";
 import type { Role } from "@/lib/enums";
 import { ChangePasswordForm } from "./ChangePasswordForm";
@@ -107,6 +107,27 @@ export default async function SettingsPage() {
                   <h2 className="text-[0.95rem] m-0">Users &amp; Roles</h2>
                   <p className="text-[0.8rem] text-ink-faint m-0 mt-0.5">
                     Manage accounts and roles.
+                  </p>
+                </div>
+              </div>
+              <ArrowRight size={16} className="text-ink-faint shrink-0" />
+            </div>
+          </Card>
+        </Link>
+      )}
+
+      {hasFullAccess(role) && (
+        <Link href="/admin/record-requirements" className="no-underline block">
+          <Card className="hover:border-brand transition-colors duration-150">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-bg text-brand shrink-0">
+                  <ListChecks size={16} />
+                </span>
+                <div>
+                  <h2 className="text-[0.95rem] m-0">Record requirements</h2>
+                  <p className="text-[0.8rem] text-ink-faint m-0 mt-0.5">
+                    Choose what a complete item needs.
                   </p>
                 </div>
               </div>

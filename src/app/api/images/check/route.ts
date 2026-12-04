@@ -7,6 +7,7 @@ import Item from "@/models/Item";
 import { getSharePointContext, checkDriveItemsExist } from "@/lib/sharepoint/client";
 import { imageCompletenessOf } from "@/lib/items/images";
 import { isMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import logger from "@/lib/logger";
 
 export const maxDuration = 60;
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
   let broken = 0;
   const explicit = parsed.data.itemIds;
 
+  const requirements = await getRecordRequirements();
   do {
     const items = await Item.find(explicit ? { _id: { $in: explicit } } : dueFilter())
       .select("media.sharePointItemId")
@@ -98,7 +100,7 @@ export async function POST(req: NextRequest) {
         const imageCompleteness = imageCompletenessOf(fresh.media ?? []);
         await Item.updateOne(
           { _id: it._id },
-          { $set: { imageCompleteness, masterRecordComplete: isMasterRecordComplete({ ...fresh, imageCompleteness }) } },
+          { $set: { imageCompleteness, masterRecordComplete: isMasterRecordComplete({ ...fresh, imageCompleteness }, requirements) } },
           { timestamps: false }
         );
       }

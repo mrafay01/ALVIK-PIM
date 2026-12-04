@@ -15,9 +15,11 @@ import {
   ChevronsRight,
   Settings,
   BellRing,
+  ListChecks,
   LogOut,
   ChevronUp,
   LifeBuoy,
+  BookOpen,
   Images,
   Flag,
   RefreshCw,
@@ -48,6 +50,7 @@ const ICONS = {
   Users,
   Settings,
   LifeBuoy,
+  BookOpen,
   Images,
   Flag,
   RefreshCw,
@@ -215,7 +218,7 @@ export function Sidebar({
   const collapsed = collapsedPref && !mobileOpen;
 
   const isAdmin = hasFullAccess(role);
-  const settingsActive = activeHref === "/settings" || activeHref.startsWith("/settings/") || activeHref.startsWith("/admin/users");
+  const settingsActive = activeHref === "/settings" || activeHref.startsWith("/settings/") || activeHref.startsWith("/admin/users") || activeHref.startsWith("/admin/record-requirements");
 
   // The dropdown starts open when landing directly on one of its own pages
   // (e.g. a deep link or refresh on /settings) so the active item isn't
@@ -419,6 +422,17 @@ export function Sidebar({
                         >
                           <Users size={14} className="shrink-0 text-ink-faint" />
                           Users &amp; Roles
+                        </Link>
+                      )}
+                      {isAdmin && (
+                        <Link
+                          href="/admin/record-requirements"
+                          className={`flex items-center gap-2.5 no-underline text-[0.85rem] whitespace-nowrap rounded-sm px-3 py-2 ${
+                            activeHref.startsWith("/admin/record-requirements") ? SUB_ACTIVE : SUB_IDLE
+                          }`}
+                        >
+                          <ListChecks size={14} className="shrink-0 text-ink-faint" />
+                          Record requirements
                         </Link>
                       )}
                       <Link

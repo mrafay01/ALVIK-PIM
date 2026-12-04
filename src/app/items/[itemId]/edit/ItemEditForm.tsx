@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Save, Check, Package, Gem } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Field, Input, Select, ErrorText } from "@/components/ui/Field";
+import { Field, Input, Select, SuggestInput, ErrorText } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { BulletFeaturesEditor, BULLET_FEATURES_MIN_VISIBLE } from "@/components/ui/BulletFeaturesEditor";
-import { CATEGORY_OPTIONS, GENDER_OPTIONS, BRAND_OPTIONS, METAL_OPTIONS, PLATING_OPTIONS } from "@/lib/itemPicklists";
+import { GENDER_OPTIONS } from "@/lib/itemPicklists";
 import { MeasurementFieldsEditor } from "@/components/ui/MeasurementFieldsEditor";
 import type { ItemMeasurements } from "@/lib/measurements/types";
 import { validateItemMeasurements, formatValidationIssues, cleanMeasurementsForSave } from "@/lib/measurements/validate";
@@ -98,8 +98,10 @@ export function ItemEditForm({
   initial,
   initialBulletFeatures,
   initialMeasurements,
+  suggestions,
 }: {
   itemId: string;
+  suggestions: { categories: string[]; brands: string[]; materials: string[]; finishes: string[] };
   initial: ItemEditValues;
   initialBulletFeatures: string[];
   initialMeasurements: ItemMeasurements;
@@ -225,24 +227,10 @@ export function ItemEditForm({
             <Input value={values.sampleSku} disabled placeholder="—" />
           </Field>
           <Field label="Category">
-            <Select value={values.category} onChange={(e) => set("category", e.target.value)}>
-              <option value="">Select category…</option>
-              {CATEGORY_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
+            <SuggestInput listId="suggest-category" suggestions={suggestions.categories} value={values.category} onChange={(e) => set("category", e.target.value)} />
           </Field>
           <Field label="Brand">
-            <Select value={values.brand} onChange={(e) => set("brand", e.target.value)}>
-              <option value="">Select brand…</option>
-              {BRAND_OPTIONS.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </Select>
+            <SuggestInput listId="suggest-brand" suggestions={suggestions.brands} value={values.brand} onChange={(e) => set("brand", e.target.value)} />
           </Field>
           <Field label="UPC">
             <Input value={values.upc} onChange={(e) => set("upc", e.target.value)} />
@@ -300,25 +288,11 @@ export function ItemEditForm({
       <Card>
         <SectionHeader icon={<Gem size={16} />} title="Weight & stones" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Field label="Metal">
-            <Select value={values.metal} onChange={(e) => set("metal", e.target.value)}>
-              <option value="">Select metal…</option>
-              {METAL_OPTIONS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </Select>
+          <Field label="Material">
+            <SuggestInput listId="suggest-material" suggestions={suggestions.materials} value={values.metal} onChange={(e) => set("metal", e.target.value)} />
           </Field>
-          <Field label="Plating">
-            <Select value={values.plating} onChange={(e) => set("plating", e.target.value)}>
-              <option value="">Select plating…</option>
-              {PLATING_OPTIONS.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
+          <Field label="Finish">
+            <SuggestInput listId="suggest-finish" suggestions={suggestions.finishes} value={values.plating} onChange={(e) => set("plating", e.target.value)} />
           </Field>
           <Field label="Gender">
             <Select value={values.gender} onChange={(e) => set("gender", e.target.value)}>

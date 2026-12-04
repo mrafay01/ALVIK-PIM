@@ -5,6 +5,7 @@ import { ItemPatchSchema, ITEM_TRANSITIONS, badRequest } from "@/lib/schemas";
 import Item from "@/models/Item";
 import { Types } from "mongoose";
 import { isMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { validateItemMeasurements, formatValidationIssues } from "@/lib/measurements/validate";
 import { isObjectId } from "@/lib/ids";
 import { refreshCatalogFacets } from "@/lib/catalog/facets";
@@ -160,7 +161,7 @@ export async function PATCH(
   // Recomputed on every update, not just image/pricing changes, since any
   // of the gated fields (category, specs.metal, pricingHistory, …) can be
   // the one that was missing — see §Master DB completion gate in the blueprint.
-  item.masterRecordComplete = isMasterRecordComplete(item);
+  item.masterRecordComplete = isMasterRecordComplete(item, await getRecordRequirements());
 
   if (session.user?.id) item.lastEditedBy = new Types.ObjectId(session.user.id);
 

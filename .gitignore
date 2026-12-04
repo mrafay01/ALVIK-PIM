@@ -9,3 +9,5 @@ npm-debug.log*
 next-env.d.ts
 .DS_Store
 .next-verify/
+
+public/docs-files/

@@ -16,6 +16,7 @@ import { ItemActiveToggle } from "./ItemActiveToggle";
 import { ItemEditButton } from "./ItemEditButton";
 import { SubmitToCatalog } from "./SubmitToCatalog";
 import { checkMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { MarketplaceDescriptions } from "./MarketplaceDescriptions";
 import { DESCRIPTION_PLATFORMS, type DescriptionPlatform } from "@/lib/enums";
 import { isMarketplaceDescriptionOverridden } from "@/lib/marketplaceDescription";
@@ -53,16 +54,17 @@ export default async function ItemDetailPage({
   if (!isObjectId(itemId)) notFound();
   await connectDB();
 
-  const [role, item] = await Promise.all([
+  const [role, item, requirements] = await Promise.all([
     getSessionRole(),
     Item.findById(itemId).populate("vendorId", "name").lean(),
+    getRecordRequirements(),
   ]);
   if (!item) notFound();
   const canEditItem = roleCan(role, ROLE_SETS.items);
   const canUploadMedia = roleCan(role, ROLE_SETS.media);
   // Same role as POST /api/items/[id]/submit-to-catalog.
   const canSubmitToCatalog = roleCan(role, ["catalog_manager"]);
-  const missingForCatalog = checkMasterRecordComplete(item)
+  const missingForCatalog = checkMasterRecordComplete(item, requirements)
     .filter((c) => !c.ok)
     .map((c) => c.reason ?? c.field);
 
@@ -139,8 +141,8 @@ export default async function ItemDetailPage({
               <DetailField label="UPC" value={item.upc} />
               <DetailField label="2nd UPC" value={item.upc2} />
               <DetailField label="Alias SKU" value={item.aliasSku} />
-              <DetailField label="Metal" value={item.specs?.metal} />
-              <DetailField label="Plating" value={item.specs?.plating} />
+              <DetailField label="Material" value={item.specs?.metal} />
+              <DetailField label="Finish" value={item.specs?.plating} />
               <DetailField label="Gender" value={item.specs?.gender} />
               <DetailField label="Collection" value={item.collectionName} />
               <DetailField label="Season" value={item.season} />

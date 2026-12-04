@@ -12,6 +12,7 @@ import User from "./User";
 import LoginOtp from "./LoginOtp";
 import Vendor from "./Vendor";
 import Item from "./Item";
+import AppSetting from "./AppSetting";
 import Quotation from "./Quotation";
 import QuotationRow from "./QuotationRow";
 import PurchaseOrder from "./PurchaseOrder";
@@ -30,6 +31,7 @@ export const MODELS = {
   LoginOtp,
   Vendor,
   Item,
+  AppSetting,
   Quotation,
   QuotationRow,
   PurchaseOrder,

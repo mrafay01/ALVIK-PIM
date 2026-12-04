@@ -158,7 +158,7 @@ export function ItemActions({
           <Button disabled={working || !category} loading={working && active === "category"} onClick={() => patchItem({ category }, "category")}>
             Set
           </Button>
-          <Field label="Metal" width={130}>
+          <Field label="Material" width={130}>
             <Input value={metal} onChange={(e) => setMetal(e.target.value)} />
           </Field>
           <Button disabled={working || !metal} loading={working && active === "metal"} onClick={() => patchItem({ specs: { metal } }, "metal")}>

@@ -10,12 +10,18 @@ import { getSharePointContext, getDriveItem } from "@/lib/sharepoint/client";
 import { verifyUploadTicket, itemMatchesTicket } from "@/lib/purchase-orders/files";
 import { imageCompletenessOf, itemMediaKey } from "@/lib/items/images";
 import { isMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import type { ImageSubfolder } from "@/lib/enums";
 import { notifyAfterResponse } from "@/lib/notifications/notify";
 import { imagesComplete } from "@/lib/notifications/messages";
+import type { RecordRequirements } from "@/lib/recordRequirements";
 
-function allRequiredImages(c: { main?: boolean | null; sides?: boolean | null; models?: boolean | null } | null | undefined) {
-  return !!(c?.main && c?.sides && c?.models);
+// The required photo kinds are set in Settings → Record requirements (main is always required).
+function allRequiredImages(
+  c: { main?: boolean | null; sides?: boolean | null; models?: boolean | null } | null | undefined,
+  req: RecordRequirements
+) {
+  return !!(c?.main && (!req.sideImages || c?.sides) && (!req.modelImages || c?.models));
 }
 
 const BodySchema = z.object({ ticket: z.string().max(2000), driveItemId: z.string().min(1).max(200) });
@@ -72,14 +78,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ite
     linkCheckedAt: new Date(),
   });
   if (!item.sharePointFolderPath) item.sharePointFolderPath = `/Images/${key}/`;
-  const wasComplete = allRequiredImages(item.imageCompleteness);
+  const requirements = await getRecordRequirements();
+  const wasComplete = allRequiredImages(item.imageCompleteness, requirements);
   item.imageCompleteness = imageCompletenessOf(item.media);
-  item.masterRecordComplete = isMasterRecordComplete(item);
+  item.masterRecordComplete = isMasterRecordComplete(item, requirements);
   if (userId) item.lastEditedBy = new Types.ObjectId(userId);
   await item.save();
 
   // Only on the upload that completes the set, not on every later one.
-  if (!wasComplete && allRequiredImages(item.imageCompleteness)) {
+  if (!wasComplete && allRequiredImages(item.imageCompleteness, requirements)) {
     notifyAfterResponse(
       imagesComplete({
         item: { id: String(item._id), sku: key, title: item.title },

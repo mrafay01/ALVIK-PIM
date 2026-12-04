@@ -14,11 +14,10 @@ import {
   Ruler,
   RotateCcw,
 } from "lucide-react";
-import { Field, Input, Select, ErrorText } from "@/components/ui/Field";
+import { Field, Input, SuggestInput, ErrorText } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
-import { PLATING_OPTIONS } from "@/lib/itemPicklists";
 import {
   type VariationDraft,
   type VariationBaseContext,
@@ -68,6 +67,7 @@ function InheritedField({ label, value }: { label: string; value: string }) {
 }
 
 export function VariationsStep({
+  finishSuggestions,
   base,
   variations,
   onChange,
@@ -76,6 +76,7 @@ export function VariationsStep({
   submitting,
   error,
 }: {
+  finishSuggestions: string[];
   base: VariationBaseContext;
   variations: VariationDraft[];
   onChange: (next: VariationDraft[]) => void;
@@ -145,7 +146,7 @@ export function VariationsStep({
           <InheritedField label="Category" value={base.category} />
           <InheritedField label="Brand" value={base.brand} />
           <InheritedField label="Gender" value={base.gender} />
-          <InheritedField label="Metal" value={base.metal} />
+          <InheritedField label="Material" value={base.metal} />
           <InheritedField label="MSRP" value={base.msrp ? `$${base.msrp}` : ""} />
         </div>
       </Card>
@@ -234,15 +235,14 @@ export function VariationsStep({
                           onChange={(x) => updateRow(i, { suffix: x })}
                           placeholder="GP"
                         />
-                        <Field label="Plating">
-                          <Select value={v.plating} onChange={(e) => updateRow(i, { plating: e.target.value })}>
-                            <option value="">Use base plating</option>
-                            {PLATING_OPTIONS.map((p) => (
-                              <option key={p} value={p}>
-                                {p}
-                              </option>
-                            ))}
-                          </Select>
+                        <Field label="Finish">
+                          <SuggestInput
+                            listId={`suggest-finish-${i}`}
+                            suggestions={finishSuggestions}
+                            value={v.plating}
+                            onChange={(e) => updateRow(i, { plating: e.target.value })}
+                            placeholder="Same as the base item"
+                          />
                         </Field>
                         <TextField label="UPC" value={v.upc} onChange={(x) => updateRow(i, { upc: x })} />
                         <TextField label="2nd UPC" value={v.upc2} onChange={(x) => updateRow(i, { upc2: x })} />
@@ -303,7 +303,7 @@ export function VariationsStep({
                         <InheritedField label="Category" value={base.category} />
                         <InheritedField label="Brand" value={base.brand} />
                         <InheritedField label="Gender" value={base.gender} />
-                        <InheritedField label="Metal" value={base.metal} />
+                        <InheritedField label="Material" value={base.metal} />
                         <InheritedField label="MSRP" value={base.msrp ? `$${base.msrp}` : ""} />
                       </div>
 

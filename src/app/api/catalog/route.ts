@@ -6,6 +6,7 @@ import { CatalogItemCreateSchema, badRequest } from "@/lib/schemas";
 import Item from "@/models/Item";
 import { splitSku } from "@/lib/catalog/sku";
 import { isMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { validateItemMeasurements, formatValidationIssues } from "@/lib/measurements/validate";
 import type { ItemMeasurements } from "@/lib/measurements/types";
 import { refreshCatalogFacets } from "@/lib/catalog/facets";
@@ -215,6 +216,7 @@ export async function POST(req: NextRequest) {
         ]
       : [];
 
+  const requirements = await getRecordRequirements();
   const docs = rows.map((r) => {
     const { baseSku, variantSuffix } = splitSku(r.itemNumber);
 
@@ -267,7 +269,8 @@ export async function POST(req: NextRequest) {
       doc.measurements = { ...r.measurements, category: d.category };
     }
     doc.masterRecordComplete = isMasterRecordComplete(
-      doc as unknown as Parameters<typeof isMasterRecordComplete>[0]
+      doc as unknown as Parameters<typeof isMasterRecordComplete>[0],
+      requirements
     );
     return doc;
   });

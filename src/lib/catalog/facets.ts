@@ -15,12 +15,13 @@ export type CatalogFacets = {
   categories: string[];
   brands: string[];
   platings: string[];
+  materials: string[];
 };
 
 export const loadCatalogFacets = unstable_cache(
   async (): Promise<CatalogFacets> => {
     await connectDB();
-    const [totals, families, categories, brands, platings] = await Promise.all([
+    const [totals, families, categories, brands, platings, materials] = await Promise.all([
       Item.aggregate<{ total: number; complete: number; pendingApproval: number }>([
         { $match: { inCatalog: true } },
         {
@@ -41,6 +42,7 @@ export const loadCatalogFacets = unstable_cache(
       Item.distinct("category", { inCatalog: true }),
       Item.distinct("brand", { inCatalog: true }),
       Item.distinct("specs.plating", { inCatalog: true }),
+      Item.distinct("specs.metal", { inCatalog: true }),
     ]);
     const clean = (values: unknown[]) => values.filter((v): v is string => typeof v === "string" && v !== "");
     const t = totals[0] ?? { total: 0, complete: 0, pendingApproval: 0 };
@@ -55,14 +57,27 @@ export const loadCatalogFacets = unstable_cache(
       categories: clean(categories).sort(),
       brands: clean(brands).sort((a, b) => a.localeCompare(b)),
       platings: clean(platings).sort(),
+      materials: clean(materials).sort(),
     };
   },
   // Bump the version when the result's shape changes, so an entry cached in
   // the old shape is never served to new code.
-  [TAG, "v2"],
+  [TAG, "v3"],
   { revalidate: 120, tags: [TAG] }
 );
 
 export function refreshCatalogFacets(): void {
   revalidateTag(TAG);
+}
+
+// The values the store already uses, offered as suggestions on the item forms
+// (the fields themselves are free text).
+export async function loadFieldSuggestions(): Promise<{
+  categories: string[];
+  brands: string[];
+  materials: string[];
+  finishes: string[];
+}> {
+  const f = await loadCatalogFacets();
+  return { categories: f.categories, brands: f.brands, materials: f.materials, finishes: f.platings };
 }

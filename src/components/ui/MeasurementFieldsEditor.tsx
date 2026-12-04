@@ -31,7 +31,9 @@ export function MeasurementFieldsEditor({
       <Card>
         <SectionHeader />
         <p className="text-ink-faint text-[0.85rem] m-0">
-          Select a category above to see its measurement fields.
+          {category
+            ? "This category has no special measurement fields. Put sizes and other facts in the specs and description."
+            : "Choose a category above. Some categories show their own measurement fields."}
         </p>
       </Card>
     );

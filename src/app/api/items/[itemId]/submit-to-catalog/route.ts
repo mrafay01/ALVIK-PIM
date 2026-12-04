@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { requireRole, isAuthFail } from "@/lib/authz";
 import Item from "@/models/Item";
 import { isMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { isObjectId } from "@/lib/ids";
 import { refreshCatalogFacets } from "@/lib/catalog/facets";
 import { notifyAfterResponse } from "@/lib/notifications/notify";
@@ -32,7 +33,7 @@ export async function POST(
   if (item.inCatalog) {
     return NextResponse.json({ error: "This item is already in the catalog" }, { status: 400 });
   }
-  if (!isMasterRecordComplete(item)) {
+  if (!isMasterRecordComplete(item, await getRecordRequirements())) {
     return NextResponse.json(
       { error: "The item's master record isn't complete yet. Fill in the missing fields first" },
       { status: 400 }

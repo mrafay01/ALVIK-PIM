@@ -64,6 +64,7 @@ const NAV: NavEntry[] = [
   // Settings is the last item in the main nav list (not a separate footer
   // block) and expands as a dropdown in place — see Sidebar.tsx. Visible to
   // everyone; "Users & Roles" inside it is filtered to admins there.
+  { href: "/documentation", label: "Documentation", icon: "BookOpen", roles: null },
   { href: "/help", label: "Help & Support", icon: "LifeBuoy", roles: null },
   { href: "/settings", label: "Settings", icon: "Settings", roles: null },
 ];

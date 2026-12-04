@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Package, DollarSign, Gem, Ruler, Save, Megaphone, Layers, Check } from "lucide-react";
-import { Field, Input, Select, ErrorText } from "@/components/ui/Field";
+import { Field, Input, Select, SuggestInput, ErrorText } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DESCRIPTION_PLATFORMS, type DescriptionPlatform } from "@/lib/enums";
 import { DESCRIPTION_PLATFORM_LABEL } from "@/lib/statusDisplay";
 import { BulletFeaturesEditor, BULLET_FEATURES_MIN_VISIBLE } from "@/components/ui/BulletFeaturesEditor";
-import { CATEGORY_OPTIONS, GENDER_OPTIONS, BRAND_OPTIONS, METAL_OPTIONS, PLATING_OPTIONS } from "@/lib/itemPicklists";
+import { GENDER_OPTIONS } from "@/lib/itemPicklists";
 import { MeasurementFieldsEditor } from "@/components/ui/MeasurementFieldsEditor";
 import type { ItemMeasurements } from "@/lib/measurements/types";
 import { validateItemMeasurements, formatValidationIssues, cleanMeasurementsForSave } from "@/lib/measurements/validate";
@@ -51,7 +51,9 @@ function TextField({
   );
 }
 
-export function NewCatalogItemForm() {
+export type FieldSuggestions = { categories: string[]; brands: string[]; materials: string[]; finishes: string[] };
+
+export function NewCatalogItemForm({ suggestions }: { suggestions: FieldSuggestions }) {
   const router = useRouter();
   const [sku, setSku] = useState("");
   const [title, setTitle] = useState("");
@@ -233,6 +235,7 @@ export function NewCatalogItemForm() {
   if (step === "variations") {
     return (
       <VariationsStep
+        finishSuggestions={suggestions.finishes}
         base={{
           sku: sku.trim(),
           title: title.trim(),
@@ -265,24 +268,22 @@ export function NewCatalogItemForm() {
               <Input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="A1234" required />
             </Field>
             <Field label="Category">
-              <Select value={category} onChange={(e) => setCategory(e.target.value)} required>
-                <option value="">Select category…</option>
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
+              <SuggestInput
+                listId="suggest-category"
+                suggestions={suggestions.categories}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="For example T-shirts, Lamps, Rings"
+                required
+              />
             </Field>
             <Field label="Brand">
-              <Select value={brand} onChange={(e) => setBrand(e.target.value)}>
-                <option value="">Select brand…</option>
-                {BRAND_OPTIONS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </Select>
+              <SuggestInput
+                listId="suggest-brand"
+                suggestions={suggestions.brands}
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+              />
             </Field>
           </div>
 
@@ -313,25 +314,23 @@ export function NewCatalogItemForm() {
           <div className="pt-1 border-t border-border" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Field label="Metal">
-              <Select value={metal} onChange={(e) => setMetal(e.target.value)}>
-                <option value="">Select metal…</option>
-                {METAL_OPTIONS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </Select>
+            <Field label="Material">
+              <SuggestInput
+                listId="suggest-material"
+                suggestions={suggestions.materials}
+                value={metal}
+                onChange={(e) => setMetal(e.target.value)}
+                placeholder="For example cotton, oak, aluminium"
+              />
             </Field>
-            <Field label="Plating">
-              <Select value={plating} onChange={(e) => setPlating(e.target.value)}>
-                <option value="">Select plating…</option>
-                {PLATING_OPTIONS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </Select>
+            <Field label="Finish">
+              <SuggestInput
+                listId="suggest-finish"
+                suggestions={suggestions.finishes}
+                value={plating}
+                onChange={(e) => setPlating(e.target.value)}
+                placeholder="For example matte, brushed, gold plated"
+              />
             </Field>
             <Field label="Gender">
               <Select value={gender} onChange={(e) => setGender(e.target.value)}>

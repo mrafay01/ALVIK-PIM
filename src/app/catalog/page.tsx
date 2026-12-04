@@ -9,6 +9,7 @@ import Item from "@/models/Item";
 import CatalogConflict from "@/models/CatalogConflict";
 import ImportBatch from "@/models/ImportBatch";
 import { checkMasterRecordComplete } from "@/lib/masterRecordComplete";
+import { getRecordRequirements } from "@/lib/recordRequirementsServer";
 import { loadCatalogFacets } from "@/lib/catalog/facets";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
@@ -154,7 +155,7 @@ export default async function CatalogPage({
     },
   });
 
-  const [facetResult, pendingConflictCount, role, openImports] = await Promise.all([
+  const [facetResult, pendingConflictCount, role, openImports, requirements] = await Promise.all([
     Item.aggregate(pipeline).collation({ locale: "en", numericOrdering: true }),
     CatalogConflict.countDocuments({ status: "pending" }),
     getSessionRole(),
@@ -163,7 +164,22 @@ export default async function CatalogPage({
       .sort({ uploadedAt: -1 })
       .limit(1)
       .lean(),
+    getRecordRequirements(),
   ]);
+  const kinds = ["main", requirements.sideImages && "side", requirements.modelImages && "model"].filter(Boolean) as string[];
+  const photoKinds =
+    kinds.length === 1
+      ? "Main photo"
+      : `${kinds[0][0].toUpperCase()}${kinds[0].slice(1)}${kinds.length > 2 ? `, ${kinds[1]}` : ""} and ${kinds[kinds.length - 1]} photos`;
+  const completeWhen = [
+    "Item number",
+    "Category",
+    requirements.material && "Material",
+    "MSRP",
+    photoKinds,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const isAdmin = hasFullAccess(role);
   const canExport = roleCan(role, ROLE_SETS.catalogExport);
   const openImport = isAdmin ? openImports[0] : undefined;
@@ -248,7 +264,7 @@ export default async function CatalogPage({
           <div>
             <div className="font-semibold text-[0.92rem] mb-1">An item is complete when it has:</div>
             <div className="text-[0.82rem] text-ink-soft">
-              Item number · Category · Metal · MSRP · Main, side and model photos
+              {completeWhen}
             </div>
           </div>
         </Card>
@@ -393,7 +409,7 @@ export default async function CatalogPage({
                       <PageSelect />
                     </th>
                   )}
-                  {["SKU", "Title", "Category", "Brand", "Plating", "UPC", "MSRP", "Status", "Last edited", "Variation?", ""].map(
+                  {["SKU", "Title", "Category", "Brand", "Finish", "UPC", "MSRP", "Status", "Last edited", "Variation?", ""].map(
                     (h, i) => (
                       <th key={i} className={i === 6 ? `${TH_CLASS} text-right` : TH_CLASS}>
                         {h}
@@ -405,7 +421,8 @@ export default async function CatalogPage({
               <tbody>
                 {items.map((it) => {
                   const missing = checkMasterRecordComplete(
-                    it as unknown as Parameters<typeof checkMasterRecordComplete>[0]
+                    it as unknown as Parameters<typeof checkMasterRecordComplete>[0],
+                    requirements
                   )
                     .filter((c) => !c.ok)
                     .map((c) => c.reason ?? c.field);

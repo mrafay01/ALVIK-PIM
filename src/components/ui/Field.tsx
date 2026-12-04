@@ -24,6 +24,26 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputBase} ${props.className ?? ""}`} />;
 }
 
+// Free text with suggestions: the person can type anything (a category or a
+// material that is not in the list yet), and the browser offers the values the
+// store already uses. Works for any kind of product.
+export function SuggestInput({
+  suggestions = [],
+  listId,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { suggestions?: readonly string[]; listId: string }) {
+  return (
+    <>
+      <input {...props} list={listId} autoComplete="off" className={`${inputBase} ${props.className ?? ""}`} />
+      <datalist id={listId}>
+        {suggestions.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+    </>
+  );
+}
+
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${inputBase} ${props.className ?? ""}`} />;
 }
