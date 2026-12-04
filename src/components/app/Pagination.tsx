@@ -43,7 +43,7 @@ export function Pagination({
   }
 
   const linkClass =
-    "flex items-center gap-1 px-3 py-1.5 rounded-sm border border-border-strong text-[0.82rem] no-underline text-ink-soft";
+    "flex items-center gap-1 px-3 py-1.5 [@media(pointer:coarse)]:min-h-10 rounded-sm border border-border-strong text-[0.82rem] no-underline text-ink-soft";
   const disabledClass = "opacity-40 pointer-events-none";
 
   return (

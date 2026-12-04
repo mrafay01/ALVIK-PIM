@@ -71,7 +71,7 @@ export default async function HelpPage() {
             <div className="flex flex-col divide-y divide-[color:var(--border)]">
               {FAQ.map((f) => (
                 <details key={f.q} className="group py-3">
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-[0.9rem] font-semibold text-ink">
+                  <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-3 text-[0.9rem] font-semibold text-ink">
                     {f.q}
                     <span className="text-brand font-mono text-[1rem] group-open:rotate-45 transition-transform duration-150">
                       +
@@ -87,7 +87,7 @@ export default async function HelpPage() {
         <div className="flex flex-col gap-5">
           <Link href="/documentation" className="no-underline block">
             <Card className="hover:border-brand transition-colors duration-150">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="flex items-center justify-center w-11 h-11 rounded-full bg-brand-bg text-brand shrink-0">
                     <BookOpen size={20} />

@@ -607,7 +607,7 @@ function RowDetail({
       {/* Custom fields: per-row __custom entries + quote-level customColumns */}
       {(customLabels.length > 0 || canEdit) && (
         <div className="mt-4 pt-3.5 border-t border-border">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between mb-2 gap-2">
             <span className="text-[0.66rem] font-semibold text-brand uppercase tracking-wide">
               Custom fields
             </span>

@@ -114,9 +114,9 @@ export default async function PurchaseOrderDetailPage({
         </span>
       </div>
 
-      <div className="grid grid-cols-[1.1fr_0.9fr] gap-5 items-start mb-5">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-5 items-start mb-5">
         <Card>
-          <div className="flex items-center justify-between mb-3.5">
+          <div className="flex flex-wrap items-center justify-between mb-3.5 gap-2">
             <h2 className="text-[0.95rem] m-0">Details</h2>
             {po.mondayItemId && (
               <a
@@ -129,7 +129,7 @@ export default async function PurchaseOrderDetailPage({
               </a>
             )}
           </div>
-          <dl className="grid grid-cols-[150px_1fr] gap-y-2.5 m-0 text-[0.87rem]">
+          <dl className="grid grid-cols-[minmax(90px,150px)_minmax(0,1fr)] gap-x-3 gap-y-2.5 m-0 text-[0.87rem]">
             <dt className="text-ink-faint">Purpose</dt>
             <dd className="m-0 capitalize">
               {po.orderPurpose?.category?.replace(/_/g, " ") || "—"}
@@ -196,7 +196,7 @@ export default async function PurchaseOrderDetailPage({
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between mb-3.5">
+          <div className="flex flex-wrap items-center justify-between mb-3.5 gap-2">
             <h2 className="text-[0.95rem] m-0">Line items</h2>
             <span className="text-[0.75rem] text-ink-faint font-mono">{po.lineItems.length}</span>
           </div>
@@ -250,7 +250,7 @@ export default async function PurchaseOrderDetailPage({
       </div>
 
       <Card className="mb-5">
-        <div className="flex items-center justify-between mb-2.5">
+        <div className="flex flex-wrap items-center justify-between mb-2.5 gap-2">
           <h2 className="text-[0.95rem]">Back-office checklist</h2>
           <span className={`text-[0.78rem] font-mono font-semibold ${allDone ? "text-good" : "text-ink-faint"}`}>
             {doneCount}/{Object.keys(CHECKLIST_DONE).length}
@@ -300,7 +300,7 @@ export default async function PurchaseOrderDetailPage({
 
       {(sharePointFiles.length > 0 || pendingMondayFiles.length > 0) && (
         <Card className="mb-5">
-          <div className="flex items-center justify-between gap-3 mb-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
             <h2 className="text-[0.95rem]">PO documents</h2>
             {po.sharePointFolderUrl && (
               <a

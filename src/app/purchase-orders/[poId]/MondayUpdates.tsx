@@ -69,7 +69,7 @@ export function MondayUpdates({ mondayItemId }: { mondayItemId: string }) {
 
   return (
     <Card>
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex flex-wrap items-center justify-between mb-1 gap-2">
         <h2 className="text-[0.95rem] flex items-center gap-1.5">
           <MessageCircle size={15} /> Monday.com conversation
         </h2>

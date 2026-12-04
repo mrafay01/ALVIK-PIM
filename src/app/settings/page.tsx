@@ -29,7 +29,7 @@ export default async function SettingsPage() {
           <UserCircle size={17} className="text-ink-faint" />
           <h2 className="text-[0.95rem] m-0">Your account</h2>
         </div>
-        <dl className="grid grid-cols-[120px_1fr] gap-y-2.5 m-0 text-[0.87rem]">
+        <dl className="grid grid-cols-[minmax(80px,120px)_minmax(0,1fr)] gap-x-3 gap-y-2.5 m-0 text-[0.87rem]">
           <dt className="text-ink-faint">Name</dt>
           <dd className="m-0">{user?.name ?? "—"}</dd>
           <dt className="text-ink-faint">Email</dt>
@@ -80,7 +80,7 @@ export default async function SettingsPage() {
 
       <Link href="/settings/notifications" className="no-underline block mb-6">
         <Card className="hover:border-brand transition-colors duration-150">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-bg text-brand shrink-0">
                 <BellRing size={16} />
@@ -98,7 +98,7 @@ export default async function SettingsPage() {
       {hasFullAccess(role) && (
         <Link href="/admin/users" className="no-underline block">
           <Card className="hover:border-brand transition-colors duration-150">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-bg text-brand shrink-0">
                   <Users size={16} />
@@ -119,7 +119,7 @@ export default async function SettingsPage() {
       {hasFullAccess(role) && (
         <Link href="/admin/record-requirements" className="no-underline block">
           <Card className="hover:border-brand transition-colors duration-150">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="flex items-center justify-center w-9 h-9 rounded-full bg-brand-bg text-brand shrink-0">
                   <ListChecks size={16} />

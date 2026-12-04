@@ -21,12 +21,12 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "text-[0.8rem] px-3.5 py-1.5",
-  md: "text-[0.9rem] px-5 py-2.5",
+  sm: "text-[0.8rem] px-3.5 py-1.5 [@media(pointer:coarse)]:min-h-10",
+  md: "text-[0.9rem] px-5 py-2.5 [@media(pointer:coarse)]:min-h-11",
 };
 
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 font-display font-semibold rounded-full leading-tight no-underline transition-[background-color,color,border-color,box-shadow,transform,filter] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "inline-flex max-w-full items-center justify-center gap-1.5 text-center font-display font-semibold rounded-full leading-tight no-underline transition-[background-color,color,border-color,box-shadow,transform,filter] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function buttonClasses(variant: ButtonVariant = "secondary", size: ButtonSize = "md"): string {
   return `${BASE} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]}`;

@@ -424,7 +424,7 @@ export function PullPlanReview({
           </table>
         </div>
         {pageCount > 1 && (
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-border text-[0.82rem]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border text-[0.82rem]">
             <span className="text-ink-faint">
               Page {currentPage} of {pageCount}
             </span>

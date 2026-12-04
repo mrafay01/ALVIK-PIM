@@ -75,7 +75,7 @@ export function MarketplaceDescriptions({
           const dirty = draft !== initial[platform].text;
           return (
             <div key={platform} className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[0.78rem] font-semibold text-ink">
                   {DESCRIPTION_PLATFORM_LABEL[platform]}
                 </span>

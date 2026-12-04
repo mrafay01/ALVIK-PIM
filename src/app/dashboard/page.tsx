@@ -12,8 +12,6 @@ import CatalogConflict from "@/models/CatalogConflict";
 import ImportBatchRow from "@/models/ImportBatchRow";
 import { ON_FLAGGED_PAGE } from "@/lib/import/reviewQuery";
 import "@/models/Vendor";
-import { TrendBars } from "@/components/ui/charts/TrendBars";
-import { Pill } from "@/components/ui/Pill";
 import {
   ClipboardList,
   BookOpenCheck,
@@ -31,10 +29,9 @@ import {
   CalendarClock,
   Flag,
 } from "lucide-react";
-import { PO_STATUSES, IMAGE_ONLY_SUBFOLDERS } from "@/lib/enums";
-import { PO_STATUS_LABEL, PO_STATUS_TONE, ITEM_STATUS_LABEL, ITEM_STATUS_TONE } from "@/lib/statusDisplay";
+import { IMAGE_ONLY_SUBFOLDERS } from "@/lib/enums";
 import { OPEN_PO_CONDITIONS } from "@/lib/purchase-orders/listQuery";
-import { KpiTile, Panel, PipelineFlow, AttentionList, Ring, LegendRow, CoverageBar, ago } from "./parts";
+import { KpiTile, Panel, AttentionList, Ring, LegendRow, CoverageBar } from "./parts";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 
 export const dynamic = "force-dynamic";
@@ -62,20 +59,17 @@ const loadDashboardCounts = unstable_cache(
     await connectDB();
     const now = new Date();
     const weekAgo = new Date(now.getTime() - WEEK);
-    const twelveWeeksAgo = new Date(now.getTime() - 12 * WEEK);
     const unverifiedMatch = { inCatalog: { $ne: true }, intakeSource: { $in: ["manual_quote", "monday_pull"] } };
 
     const [poFacets, itemFacets, quotesToReview, pendingConflicts] = await Promise.all([
       PurchaseOrder.aggregate([
         // Filter first so the projection only runs over open POs.
         { $match: { $and: OPEN_PO_CONDITIONS } },
-        { $project: { status: 1, mondayStatusMapped: 1, requestDate: 1, imageStatus: 1 } },
+        { $project: { requestDate: 1, imageStatus: 1 } },
         {
           $facet: {
-            byStatus: [{ $group: { _id: "$status", n: { $sum: 1 } } }],
             total: [{ $count: "n" }],
             overdue: [{ $match: { requestDate: { $lt: now } } }, { $count: "n" }],
-            sideLane: [{ $match: { mondayStatusMapped: false } }, { $count: "n" }],
             withPhotographer: [
               { $match: { imageStatus: { $in: ["sent_to_photo_guy", "submitted_on_fiverr"] } } },
               { $count: "n" },
@@ -119,10 +113,6 @@ const loadDashboardCounts = unstable_cache(
             broken: [{ $match: { broken: true } }, { $count: "n" }],
             unverified: [{ $match: unverifiedMatch }, { $count: "n" }],
             unverifiedThisWeek: [{ $match: { ...unverifiedMatch, createdAt: { $gte: weekAgo } } }, { $count: "n" }],
-            weekly: [
-              { $match: { createdAt: { $gte: twelveWeeksAgo } } },
-              { $group: { _id: { $dateTrunc: { date: "$createdAt", unit: "week", timezone: "UTC" } }, n: { $sum: 1 } } },
-            ],
           },
         },
       ]),
@@ -135,11 +125,10 @@ const loadDashboardCounts = unstable_cache(
   { revalidate: 30 }
 );
 
-// The overview: a few headline numbers, the open PO pipeline, what's
-// waiting on someone, catalog and image health, and recent activity. Every
+// The overview: a few headline numbers, what's waiting on someone, and
+// catalog and image health. Every
 // number links to the page that owns it. "Open" POs use the same
-// definition as the Purchase Orders list, so the thousands of finished
-// Monday orders don't inflate the pipeline.
+// definition as the Purchase Orders list.
 export default async function DashboardPage() {
   await connectDB();
   const session = await getSession();
@@ -147,31 +136,14 @@ export default async function DashboardPage() {
   const firstName = (session?.user?.name ?? "").split(" ")[0];
 
   const now = new Date();
-  const twelveWeeksAgo = new Date(now.getTime() - 12 * WEEK);
-  const open = { $and: OPEN_PO_CONDITIONS };
 
-  const [counts, recentPos, recentItems, flaggedRows] = await Promise.all([
+  const [counts, flaggedRows] = await Promise.all([
     loadDashboardCounts(),
-    PurchaseOrder.find(open)
-      .select("poNumber status mondayStatusText vendorId updatedAt")
-      .populate("vendorId", "name")
-      .sort({ updatedAt: -1 })
-      .limit(6)
-      .lean(),
-    Item.find({})
-      .select("itemNumber sampleSku title status inCatalog updatedAt")
-      .sort({ updatedAt: -1 })
-      .limit(6)
-      .lean(),
     hasFullAccess(role) ? ImportBatchRow.countDocuments(ON_FLAGGED_PAGE) : Promise.resolve(0),
   ]);
   const { po, it, quotesToReview, pendingConflicts } = counts;
-  const statusCount = new Map(
-    ((po.byStatus as { _id: string; n: number }[] | undefined) ?? []).map((r) => [r._id, r.n])
-  );
   const openPos = count(po.total);
   const overdue = count(po.overdue);
-  const sideLane = count(po.sideLane);
   const withPhotographer = count(po.withPhotographer);
   const catalog = count(it.catalog);
   const complete = count(it.complete);
@@ -181,30 +153,6 @@ export default async function DashboardPage() {
   const unverifiedThisWeek = count(it.unverifiedThisWeek);
   const broken = count(it.broken);
   const catNoImages = count(it.catNoImages);
-
-  const weekBuckets = new Map(
-    ((it.weekly as { _id: Date; n: number }[] | undefined) ?? []).map((r) => [
-      new Date(r._id).toISOString().slice(0, 10),
-      r.n,
-    ])
-  );
-  const trend = Array.from({ length: 12 }).map((_, i) => {
-    const d = new Date(twelveWeeksAgo.getTime() + (i + 1) * WEEK);
-    d.setUTCHours(0, 0, 0, 0);
-    d.setUTCDate(d.getUTCDate() - d.getUTCDay()); // Mongo's UTC week starts on Sunday
-    return {
-      label: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      value: weekBuckets.get(d.toISOString().slice(0, 10)) ?? 0,
-    };
-  });
-  const addedThisPeriod = trend.reduce((s, t) => s + t.value, 0);
-
-  const stages = PO_STATUSES.filter((s) => s !== "shipment_received").map((s) => ({
-    key: s,
-    label: PO_STATUS_LABEL[s],
-    count: statusCount.get(s) ?? 0,
-    href: `/purchase-orders?lifecycle=open&status=${s}`,
-  }));
 
   const attention = [
     {
@@ -309,7 +257,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Headline numbers */}
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiTile
           href="/purchase-orders?lifecycle=open"
           icon={ClipboardList}
@@ -350,29 +298,15 @@ export default async function DashboardPage() {
         />
       </div>
 
-      {/* Pipeline + attention */}
-      <div className="mb-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(320px,1fr)]">
-        <Panel
-          title="Purchase order pipeline"
-          subtitle={`${openPos.toLocaleString()} open, by stage${sideLane > 0 ? ` · ${sideLane} on hold` : ""}`}
-          href="/purchase-orders?lifecycle=open"
-        >
-          {openPos === 0 ? (
-            <p className="m-0 text-[0.85rem] text-ink-faint">No open purchase orders.</p>
-          ) : (
-            <PipelineFlow stages={stages} />
-          )}
+      {/* Attention */}
+      <div id="attention" className="mb-5 scroll-mt-24">
+        <Panel title="Needs attention">
+          <AttentionList items={attention} />
         </Panel>
-
-        <div id="attention" className="scroll-mt-24">
-          <Panel title="Needs attention" className="h-full">
-            <AttentionList items={attention} />
-          </Panel>
-        </div>
       </div>
 
-      {/* Catalog health, images, intake */}
-      <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* Catalog health and images */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel title="Catalog health" subtitle="Ready to publish" href="/catalog">
           {catalog === 0 ? (
             <p className="m-0 text-[0.85rem] text-ink-faint">No catalog items yet.</p>
@@ -415,73 +349,8 @@ export default async function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title="Items added" subtitle={`${addedThisPeriod.toLocaleString()} in the last 12 weeks`}>
-          <TrendBars data={trend} height={110} />
-        </Panel>
       </div>
 
-      {/* Recent activity */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Panel title="Recently updated POs" href="/purchase-orders?lifecycle=open">
-          {recentPos.length === 0 ? (
-            <p className="m-0 text-[0.85rem] text-ink-faint">No open purchase orders.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col divide-y divide-[color:var(--border)] p-0">
-              {recentPos.map((p) => (
-                <li key={String(p._id)}>
-                  <Link href={`/purchase-orders/${p._id}`} className="group flex items-center gap-3 py-2.5 no-underline">
-                    <span className="w-[72px] shrink-0 font-mono text-[0.84rem] font-semibold text-ink group-hover:text-brand">
-                      {p.poNumber}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[0.82rem] text-ink-soft">
-                      {(p.vendorId as unknown as { name?: string } | null)?.name ?? "—"}
-                    </span>
-                    {p.mondayStatusText && p.mondayStatusText !== PO_STATUS_LABEL[p.status as keyof typeof PO_STATUS_LABEL] ? (
-                      <Pill tone="neutral">{p.mondayStatusText}</Pill>
-                    ) : (
-                      <Pill tone={PO_STATUS_TONE[p.status as keyof typeof PO_STATUS_TONE]}>
-                        {PO_STATUS_LABEL[p.status as keyof typeof PO_STATUS_LABEL]}
-                      </Pill>
-                    )}
-                    <span className="w-[64px] shrink-0 text-right text-[0.74rem] text-ink-faint">
-                      {ago(p.updatedAt, now)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel title="Recently updated items" href="/catalog?sort=newest">
-          {recentItems.length === 0 ? (
-            <p className="m-0 text-[0.85rem] text-ink-faint">No items yet.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col divide-y divide-[color:var(--border)] p-0">
-              {recentItems.map((i) => (
-                <li key={String(i._id)}>
-                  <Link href={`/items/${i._id}`} className="group flex items-center gap-3 py-2.5 no-underline">
-                    <span className="w-[96px] shrink-0 truncate font-mono text-[0.84rem] font-semibold text-ink group-hover:text-brand">
-                      {i.itemNumber ?? i.sampleSku ?? "—"}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[0.82rem] text-ink-soft">{i.title ?? "Untitled"}</span>
-                    {i.inCatalog ? (
-                      <Pill tone="good">catalog</Pill>
-                    ) : (
-                      <Pill tone={ITEM_STATUS_TONE[i.status as keyof typeof ITEM_STATUS_TONE]}>
-                        {ITEM_STATUS_LABEL[i.status as keyof typeof ITEM_STATUS_LABEL]}
-                      </Pill>
-                    )}
-                    <span className="w-[64px] shrink-0 text-right text-[0.74rem] text-ink-faint">
-                      {ago(i.updatedAt, now)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
     </AppShell>
   );
 }

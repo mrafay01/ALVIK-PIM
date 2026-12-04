@@ -152,7 +152,7 @@ export function VariationsStep({
       </Card>
 
       <Card padding={0}>
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
             <h2 className="text-[0.92rem] font-semibold m-0">
               {filledCount === 0 ? "No variations yet" : `${filledCount} variation${filledCount === 1 ? "" : "s"}`}
@@ -196,7 +196,7 @@ export function VariationsStep({
                   <button
                     type="button"
                     onClick={() => setExpandedRow(isExpanded ? null : i)}
-                    className="w-full flex items-center justify-between gap-3 px-5 py-3.5 bg-transparent border-none cursor-pointer text-left hover:bg-surface-sunken transition-colors duration-150"
+                    className="w-full flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-transparent border-none cursor-pointer text-left hover:bg-surface-sunken transition-colors duration-150"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="font-mono text-[0.88rem] font-semibold text-ink shrink-0">
@@ -398,7 +398,7 @@ function VariationMeasurements({
 
   return (
     <div className="mt-4 pt-4 border-t border-border">
-      <div className="flex items-center justify-between gap-2 mb-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

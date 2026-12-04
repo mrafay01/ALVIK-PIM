@@ -34,9 +34,9 @@ export function KpiTile({
   return (
     <Link
       href={href}
-      className="group relative flex flex-col gap-3 rounded-lg border border-border bg-surface-raised p-5 no-underline shadow-sm transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
+      className="group relative flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface-raised p-3.5 no-underline sm:gap-3 sm:p-5 shadow-sm transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={`flex items-center justify-center w-9 h-9 rounded-md ${TONE[tone].chip}`}>
           <Icon size={17} strokeWidth={2} />
         </span>
@@ -142,7 +142,7 @@ export function AttentionList({
     );
   }
   return (
-    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+    <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0 lg:grid-cols-2 lg:gap-x-6">
       {open.map((i) => (
         <li key={i.label}>
           <Link
@@ -154,7 +154,7 @@ export function AttentionList({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[0.85rem] font-semibold text-ink">{i.label}</span>
-              <span className="block truncate text-[0.74rem] text-ink-faint">{i.detail}</span>
+              <span className="block text-[0.74rem] leading-snug text-ink-faint sm:truncate">{i.detail}</span>
             </span>
             <span className={`font-mono text-[0.95rem] font-semibold tabular-nums ${TONE[i.tone].text}`}>{i.count}</span>
             <ArrowRight size={14} className="shrink-0 text-ink-faint group-hover:text-brand" />

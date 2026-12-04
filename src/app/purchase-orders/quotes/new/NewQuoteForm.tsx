@@ -251,7 +251,7 @@ export function NewQuoteForm({ vendors }: { vendors: { id: string; name: string 
       <div className="flex flex-col gap-5">
         {rows.map((row, rowIdx) => (
           <Card key={rowIdx}>
-            <div className="flex items-center justify-between mb-3.5">
+            <div className="flex flex-wrap items-center justify-between mb-3.5 gap-2">
               <h3 className="text-[0.9rem] font-semibold m-0">Item {rowIdx + 1}</h3>
               <Button
                 size="sm"

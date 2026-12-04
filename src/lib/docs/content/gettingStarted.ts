@@ -112,7 +112,6 @@ export const GETTING_STARTED: DocPage[] = [
             t: "terms",
             items: [
               { term: "Summary tiles", text: "Open orders, items ready to publish, items added this week, things waiting on someone." },
-              { term: "Purchase order pipeline", text: "Open orders counted by stage. Click a stage to see them." },
               { term: "Needs attention", text: "Quotes to review, conflicts, items awaiting approval, overdue orders." },
               { term: "Catalog health and image coverage", text: "How many items are complete, and how many have their required photos." },
             ],
